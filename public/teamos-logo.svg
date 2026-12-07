@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="tosGoldTile" x1="320" y1="112" x2="416" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DFC498" />
+      <stop offset="100%" stop-color="#B9945E" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#20231F" />
+  <rect x="14" y="14" width="484" height="484" rx="98" stroke="#D7BF96" stroke-opacity="0.22" stroke-width="4" />
+
+  <rect x="96" y="112" width="200" height="96" rx="26" fill="#F3F0E9" />
+  <rect x="320" y="112" width="96" height="96" rx="26" fill="url(#tosGoldTile)" />
+  <path
+    d="M 368 124.8 L 378 150 L 403.2 160 L 378 170 L 368 195.2 L 358 170 L 332.8 160 L 358 150 Z"
+    fill="#20231F"
+  />
+  <rect x="208" y="232" width="96" height="176" rx="26" fill="#F3F0E9" />
+</svg>

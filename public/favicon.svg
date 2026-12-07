@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#20231F" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#D7BF96" stroke-opacity="0.25" stroke-width="1.5" />
+  <!-- Top-left workspace/project bar -->
+  <rect x="12" y="14" width="25" height="12" rx="3.4" fill="#F3F0E9" />
+  <!-- Top-right TeamPilot AI module -->
+  <rect x="40" y="14" width="12" height="12" rx="3.4" fill="#C6A778" />
+  <path
+    d="M 46 15.6 L 47.25 18.75 L 50.4 20 L 47.25 21.25 L 46 24.4 L 44.75 21.25 L 41.6 20 L 44.75 18.75 Z"
+    fill="#20231F"
+  />
+  <!-- Vertical Kanban column stem forming T -->
+  <rect x="26" y="29" width="12" height="22" rx="3.4" fill="#F3F0E9" />
+</svg>
