@@ -57,6 +57,8 @@ export function ChatView({
   members,
   currentMember,
   chatTargetUserId,
+  unreadWorkspaceChatCount = 0,
+  unreadDmCounts = {},
   messages,
   wsStatus,
   isBusy,
@@ -83,7 +85,12 @@ export function ChatView({
           className={`tos-chat-channel-btn ${chatTargetUserId === null ? 'active' : ''}`}
           onClick={() => onSelectChatTarget(null)}
         >
-          <span># {workspace?.name || 'team-chat'}</span>
+          <span className="tos-project-name"># {workspace?.name || 'team-chat'}</span>
+          {unreadWorkspaceChatCount > 0 && (
+            <span className="tos-chat-badge">
+              {unreadWorkspaceChatCount > 99 ? '99+' : unreadWorkspaceChatCount}
+            </span>
+          )}
         </button>
 
         <div className="tos-chat-section-label" style={{ marginTop: 18 }}>Direct Messages</div>
@@ -92,17 +99,23 @@ export function ChatView({
             Invite teammates in Team & Settings to message them.
           </div>
         ) : (
-          otherMembers.map((member) => (
-            <button
-              key={member.userId}
-              type="button"
-              className={`tos-chat-channel-btn ${chatTargetUserId === member.userId ? 'active' : ''}`}
-              onClick={() => onSelectChatTarget(member.userId)}
-            >
-              <span className="tos-avatar sm">{getInitials(member.name)}</span>
-              <span className="tos-project-name">{member.name}</span>
-            </button>
-          ))
+          otherMembers.map((member) => {
+            const unreadCount = unreadDmCounts[member.userId] ?? 0
+            return (
+              <button
+                key={member.userId}
+                type="button"
+                className={`tos-chat-channel-btn ${chatTargetUserId === member.userId ? 'active' : ''}`}
+                onClick={() => onSelectChatTarget(member.userId)}
+              >
+                <span className="tos-avatar sm">{getInitials(member.name)}</span>
+                <span className="tos-project-name">{member.name}</span>
+                {unreadCount > 0 && (
+                  <span className="tos-chat-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+                )}
+              </button>
+            )
+          })
         )}
       </aside>
 
@@ -176,10 +189,10 @@ export function NotificationsDrawer({
       <aside className="tos-drawer" aria-label="Notifications" onClick={(e) => e.stopPropagation()}>
         <div className="tos-drawer-head">
           <div>
-            <span style={{ fontSize: 11, fontWeight: 700, color: '#9c8058', letterSpacing: 1 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#6e6e73', letterSpacing: 1 }}>
               NOTIFICATIONS
             </span>
-            <h3 style={{ margin: '2px 0 0', fontFamily: 'Georgia, serif', fontWeight: 400, fontSize: 21 }}>
+            <h3 style={{ margin: '2px 0 0', fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif", fontWeight: 700, fontSize: 20 }}>
               Inbox ({unreadCount} unread)
             </h3>
           </div>

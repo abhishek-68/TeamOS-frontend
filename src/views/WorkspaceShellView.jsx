@@ -132,7 +132,7 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
             className={`tos-nav-btn ${tos.activeTab === 'chat' ? 'active' : ''}`}
             disabled={!tos.selectedWorkspace}
             onClick={() => {
-              tos.setActiveTab('chat')
+              tos.openTeamChat()
               setSidebarOpen(false)
             }}
           >
@@ -140,6 +140,11 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
               <UiIcon name="message-square" size={15} />
               <span>Team Chat</span>
             </span>
+            {tos.totalUnreadChatCount > 0 && (
+              <span className="tos-chat-badge">
+                {tos.totalUnreadChatCount > 99 ? '99+' : tos.totalUnreadChatCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -310,7 +315,7 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
             <button
               type="button"
               className="tos-btn tos-btn-sm"
-              onClick={() => tos.setIsNotificationsOpen(true)}
+              onClick={tos.openNotificationsDrawer}
             >
               <UiIcon name="bell" size={14} />
               <span>Inbox</span>
@@ -379,6 +384,8 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
               members={tos.members}
               currentMember={tos.currentMember}
               chatTargetUserId={tos.chatTargetUserId}
+              unreadWorkspaceChatCount={tos.unreadWorkspaceChatCount}
+              unreadDmCounts={tos.unreadDmCounts}
               messages={tos.chatMessages}
               wsStatus={tos.wsStatus}
               isBusy={tos.isBusy}

@@ -63,7 +63,13 @@ export function useTeamOsController(
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [chatTargetUserId, setChatTargetUserId] = useState(null)
   const [chatMessages, setChatMessages] = useState([])
+  const [unreadWorkspaceChatCount, setUnreadWorkspaceChatCount] = useState(0)
+  const [unreadDmCounts, setUnreadDmCounts] = useState({})
   const [wsStatus, setWsStatus] = useState('disconnected')
+  const activeTabRef = useRef(activeTab)
+  const chatTargetUserIdRef = useRef(chatTargetUserId)
+  const currentUserIdRef = useRef(null)
+  const seenChatMsgIdsRef = useRef(new Set())
 
   const [meetings, setMeetings] = useState([])
   const [selectedMeetingId, setSelectedMeetingId] = useState(null)
@@ -113,6 +119,19 @@ export function useTeamOsController(
     const targetEmail = currentUser.email.toLowerCase()
     return members.find((m) => m.email?.toLowerCase() === targetEmail) ?? null
   }, [members, currentUser])
+
+  useEffect(() => {
+    activeTabRef.current = activeTab
+    chatTargetUserIdRef.current = chatTargetUserId
+    currentUserIdRef.current = currentMember?.userId ?? null
+  }, [activeTab, chatTargetUserId, currentMember])
+
+  const totalUnreadChatCount = useMemo(
+    () =>
+      unreadWorkspaceChatCount +
+      Object.values(unreadDmCounts).reduce((sum, count) => sum + count, 0),
+    [unreadWorkspaceChatCount, unreadDmCounts],
+  )
 
   const currentRole = currentMember?.role ?? null
   const isOwner = currentRole === 'OWNER'
@@ -320,6 +339,9 @@ export function useTeamOsController(
     setAiMeetingSummary(null)
     setSemanticResults([])
     setRagAnswer(null)
+    setUnreadWorkspaceChatCount(0)
+    setUnreadDmCounts({})
+    seenChatMsgIdsRef.current.clear()
     setSelectedWorkspaceId(workspaceId)
   }
 
@@ -746,8 +768,16 @@ export function useTeamOsController(
       {
         destination: `/topic/workspaces/${selectedWorkspaceId}/chat`,
         onMessage: (msg) => {
-          if (chatTargetUserId === null) {
+          if (chatTargetUserIdRef.current === null) {
             setChatMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]))
+          }
+          const isFromSelf =
+            currentUserIdRef.current != null && msg.senderId === currentUserIdRef.current
+          const isViewingWorkspaceChat =
+            activeTabRef.current === 'chat' && chatTargetUserIdRef.current === null
+          if (!isFromSelf && !isViewingWorkspaceChat && !seenChatMsgIdsRef.current.has(msg.id)) {
+            seenChatMsgIdsRef.current.add(msg.id)
+            setUnreadWorkspaceChatCount((c) => c + 1)
           }
         },
       },
@@ -762,11 +792,23 @@ export function useTeamOsController(
       {
         destination: '/user/queue/direct-messages',
         onMessage: (msg) => {
+          const activeTarget = chatTargetUserIdRef.current
           const matchesActiveDm =
-            chatTargetUserId !== null &&
-            (msg.senderId === chatTargetUserId || msg.recipientId === chatTargetUserId)
+            activeTarget !== null &&
+            (msg.senderId === activeTarget || msg.recipientId === activeTarget)
           if (matchesActiveDm) {
             setChatMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]))
+          }
+          const isFromSelf =
+            currentUserIdRef.current != null && msg.senderId === currentUserIdRef.current
+          const isViewingThisDm =
+            activeTabRef.current === 'chat' && activeTarget === msg.senderId
+          if (!isFromSelf && !isViewingThisDm && !seenChatMsgIdsRef.current.has(msg.id)) {
+            seenChatMsgIdsRef.current.add(msg.id)
+            setUnreadDmCounts((prev) => ({
+              ...prev,
+              [msg.senderId]: (prev[msg.senderId] ?? 0) + 1,
+            }))
           }
         },
       },
@@ -781,7 +823,7 @@ export function useTeamOsController(
     return () => {
       client.close()
     }
-  }, [selectedWorkspaceId, chatTargetUserId, notify])
+  }, [selectedWorkspaceId, notify])
 
   async function markNotificationAsRead(notificationId) {
     try {
@@ -803,6 +845,47 @@ export function useTeamOsController(
       notify('error', error.message)
     } finally {
       setIsBusy(false)
+    }
+  }
+
+  async function openNotificationsDrawer() {
+    setIsNotificationsOpen(true)
+    if (unreadCount > 0 || notifications.some((n) => !n.read)) {
+      try {
+        await collaborationModel.markAllAsRead()
+        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+        setUnreadCount(0)
+      } catch (error) {
+        notify('error', error.message)
+      }
+    }
+  }
+
+  function selectChatTarget(targetUserId) {
+    setChatTargetUserId(targetUserId)
+    if (targetUserId === null) {
+      setUnreadWorkspaceChatCount(0)
+    } else {
+      setUnreadDmCounts((prev) => {
+        if (!prev[targetUserId]) return prev
+        const next = { ...prev }
+        delete next[targetUserId]
+        return next
+      })
+    }
+  }
+
+  function openTeamChat() {
+    setActiveTab('chat')
+    if (chatTargetUserId === null) {
+      setUnreadWorkspaceChatCount(0)
+    } else {
+      setUnreadDmCounts((prev) => {
+        if (!prev[chatTargetUserId]) return prev
+        const next = { ...prev }
+        delete next[chatTargetUserId]
+        return next
+      })
     }
   }
 
@@ -1234,7 +1317,7 @@ export function useTeamOsController(
       return
     }
     if (source.sourceType === 'CHAT_MESSAGE') {
-      setActiveTab('chat')
+      openTeamChat()
     }
   }
 
@@ -1300,10 +1383,15 @@ export function useTeamOsController(
     unreadCount,
     isNotificationsOpen,
     setIsNotificationsOpen,
+    openNotificationsDrawer,
     markNotificationAsRead,
     markAllNotificationsAsRead,
     chatTargetUserId,
-    setChatTargetUserId,
+    setChatTargetUserId: selectChatTarget,
+    openTeamChat,
+    unreadWorkspaceChatCount,
+    unreadDmCounts,
+    totalUnreadChatCount,
     chatMessages,
     wsStatus,
     sendChatMessage,

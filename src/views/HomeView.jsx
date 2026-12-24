@@ -224,6 +224,10 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
           </div>
 
           <aside className="home-preview-card" aria-label="Workspace product preview">
+            <div className="home-window-bar" aria-hidden="true">
+              <span className="home-window-url">teamos://workspace/core</span>
+            </div>
+
             <div className="home-preview-top">
               <div className="home-preview-brand">
                 <img
