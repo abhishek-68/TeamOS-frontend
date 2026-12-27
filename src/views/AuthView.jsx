@@ -68,7 +68,7 @@ function WelcomePanel({ onBackHome }) {
         </div>
       </div>
       <div className="welcome-footer">
-        <span>© 2025 TeamOS</span>
+        <span>© 2026 TeamOS</span>
         <span className="footer-note"><span className="status-dot" /> Built for teams that care</span>
       </div>
       <div className="decorative-orb orb-one" />
