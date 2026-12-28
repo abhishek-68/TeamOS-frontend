@@ -42,19 +42,55 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
 
   const tos = useTeamOsController(currentUser, controlledTab, handleTabChange)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem('teamos.sidebarCollapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
+
+  const toggleSidebarCollapsed = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem('teamos.sidebarCollapsed', String(next))
+      } catch {
+        // ignore storage errors
+      }
+      return next
+    })
+  }, [])
+
+  if (section === 'analytics') {
+    return <Navigate to="/app/activity" replace />
+  }
 
   if (!activeSection) {
     return <Navigate to="/app/projects" replace />
   }
 
   return (
-    <div className="tos-shell">
-      <aside className={`tos-sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Workspace navigation">
+    <div className={`tos-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+      <aside
+        className={`tos-sidebar ${sidebarOpen ? 'open' : ''} ${sidebarCollapsed ? 'collapsed' : ''}`}
+        aria-label="Workspace navigation"
+      >
         <div className="tos-sidebar-top">
-          <Link className="tos-brand" to="/" aria-label="TeamOS website home">
+          <Link className="tos-brand" to="/" title="TeamOS Home" aria-label="TeamOS website home">
             <BrandMark className="tos-brand-mark" />
-            <span>team<span className="tos-brand-accent">OS</span></span>
+            <span className="tos-brand-text">team<span className="tos-brand-accent">OS</span></span>
           </Link>
+          <button
+            type="button"
+            className="tos-collapse-btn"
+            onClick={toggleSidebarCollapsed}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!sidebarCollapsed}
+          >
+            <UiIcon name={sidebarCollapsed ? 'chevron-right' : 'chevron-left'} size={14} />
+          </button>
           <button
             type="button"
             className="tos-sidebar-close"
@@ -71,6 +107,8 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
             <button
               type="button"
               className="tos-icon-link"
+              title="New workspace"
+              aria-label="New workspace"
               onClick={() => tos.setModal({ type: 'create-workspace' })}
             >
               <UiIcon name="plus" size={12} />
@@ -92,7 +130,7 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
               ))}
             </select>
           ) : (
-            <div style={{ fontSize: 12, color: '#9f9d92', padding: '4px 2px' }}>
+            <div className="tos-ws-empty">
               No workspaces yet
             </div>
           )}
@@ -102,6 +140,8 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'projects' ? 'active' : ''}`}
+            title="Projects & Tasks"
+            aria-label="Projects & Tasks"
             onClick={() => {
               tos.setActiveTab('projects')
               setSidebarOpen(false)
@@ -109,13 +149,15 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="kanban" size={15} />
-              <span>Projects &amp; Tasks</span>
+              <span className="tos-nav-label">Projects &amp; Tasks</span>
             </span>
-            <span>{tos.projects.length}</span>
+            <span className="tos-nav-count">{tos.projects.length}</span>
           </button>
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'my-tasks' ? 'active' : ''}`}
+            title="My Tasks"
+            aria-label="My Tasks"
             disabled={!tos.selectedWorkspace}
             onClick={() => {
               tos.setActiveTab('my-tasks')
@@ -124,12 +166,14 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="check-square" size={15} />
-              <span>My Tasks</span>
+              <span className="tos-nav-label">My Tasks</span>
             </span>
           </button>
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'chat' ? 'active' : ''}`}
+            title="Team Chat"
+            aria-label="Team Chat"
             disabled={!tos.selectedWorkspace}
             onClick={() => {
               tos.openTeamChat()
@@ -138,7 +182,7 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="message-square" size={15} />
-              <span>Team Chat</span>
+              <span className="tos-nav-label">Team Chat</span>
             </span>
             {tos.totalUnreadChatCount > 0 && (
               <span className="tos-chat-badge">
@@ -149,6 +193,8 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'activity' ? 'active' : ''}`}
+            title="Activity Feed"
+            aria-label="Activity Feed"
             disabled={!tos.selectedWorkspace}
             onClick={() => {
               tos.setActiveTab('activity')
@@ -157,12 +203,14 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="activity" size={15} />
-              <span>Activity Feed</span>
+              <span className="tos-nav-label">Activity Feed</span>
             </span>
           </button>
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'meetings' ? 'active' : ''}`}
+            title="Meetings"
+            aria-label="Meetings"
             disabled={!tos.selectedWorkspace}
             onClick={() => {
               tos.setActiveTab('meetings')
@@ -171,12 +219,14 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="calendar" size={15} />
-              <span>Meetings</span>
+              <span className="tos-nav-label">Meetings</span>
             </span>
           </button>
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'documents' ? 'active' : ''}`}
+            title="Documents"
+            aria-label="Documents"
             disabled={!tos.selectedWorkspace}
             onClick={() => {
               tos.setActiveTab('documents')
@@ -185,12 +235,14 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="file-text" size={15} />
-              <span>Documents</span>
+              <span className="tos-nav-label">Documents</span>
             </span>
           </button>
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'ai' ? 'active' : ''}`}
+            title="TeamPilot AI"
+            aria-label="TeamPilot AI"
             disabled={!tos.selectedWorkspace}
             onClick={() => {
               tos.setActiveTab('ai')
@@ -199,12 +251,14 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="teampilot" size={16} />
-              <span>TeamPilot AI</span>
+              <span className="tos-nav-label">TeamPilot AI</span>
             </span>
           </button>
           <button
             type="button"
             className={`tos-nav-btn ${tos.activeTab === 'members' ? 'active' : ''}`}
+            title="Team & Settings"
+            aria-label="Team & Settings"
             disabled={!tos.selectedWorkspace}
             onClick={() => {
               tos.setActiveTab('members')
@@ -213,19 +267,21 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           >
             <span className="tos-nav-btn-inner">
               <UiIcon name="users" size={15} />
-              <span>Team &amp; Settings</span>
+              <span className="tos-nav-label">Team &amp; Settings</span>
             </span>
-            <span>{tos.members.length}</span>
+            <span className="tos-nav-count">{tos.members.length}</span>
           </button>
         </nav>
 
         <div className="tos-nav-section">
           <div className="tos-nav-header">
-            <span>Projects</span>
+            <span className="tos-nav-header-title">Projects</span>
             {tos.selectedWorkspace && tos.isAdminOrOwner && (
               <button
                 type="button"
                 className="tos-icon-link"
+                title="New project"
+                aria-label="New project"
                 onClick={() => tos.setModal({ type: 'create-project' })}
               >
                 <UiIcon name="plus" size={12} />
@@ -243,6 +299,8 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
                 <button
                   key={project.id}
                   type="button"
+                  title={project.name}
+                  aria-label={project.name}
                   className={`tos-project-item ${
                     tos.activeTab === 'projects' && tos.selectedProjectId === project.id ? 'active' : ''
                   }`}
@@ -260,14 +318,20 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
         </div>
 
         <div className="tos-user-card">
-          <div className="tos-user-info">
+          <div className="tos-user-info" title={currentUser?.name || 'Account'}>
             <span className="tos-avatar">{getInitials(currentUser?.name)}</span>
             <div className="tos-user-meta">
               <strong>{currentUser?.name}</strong>
               <span>{currentUser?.email}</span>
             </div>
           </div>
-          <button type="button" className="tos-signout-btn" onClick={() => onLogout(null)}>
+          <button
+            type="button"
+            className="tos-signout-btn"
+            title="Sign out"
+            aria-label="Sign out"
+            onClick={() => onLogout(null)}
+          >
             <UiIcon name="logout" size={13} />
             <span>Sign out</span>
           </button>
@@ -297,7 +361,7 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
                         : tos.activeTab === 'chat'
                           ? 'Team Chat'
                           : tos.activeTab === 'activity'
-                            ? 'Activity Feed'
+                            ? 'Activity'
                             : tos.activeTab === 'meetings'
                               ? 'Meetings'
                               : tos.activeTab === 'documents'
@@ -395,9 +459,15 @@ export default function WorkspaceShellView({ currentUser, onLogout }) {
           ) : tos.activeTab === 'activity' ? (
             <ActivityFeedView
               activities={tos.activities}
+              analyticsActivities={tos.analyticsActivities}
+              workspaceTasks={tos.workspaceTasks}
+              isAnalyticsLoading={tos.isAnalyticsLoading}
               projects={tos.projects}
+              members={tos.members}
               projectFilterId={tos.activityProjectFilterId}
               onOpenProjectActivity={tos.setActivityProjectFilterId}
+              onOpenTask={tos.openTask}
+              onSelectProject={tos.selectProject}
             />
           ) : tos.activeTab === 'meetings' ? (
             <MeetingsView

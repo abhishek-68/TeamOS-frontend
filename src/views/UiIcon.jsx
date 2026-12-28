@@ -155,11 +155,32 @@ export default function UiIcon({ name, size = 16, className = '' }) {
           <path d="M12 7.5V12l3 2" />
         </svg>
       )
+    case 'bar-chart':
+      return (
+        <svg {...props}>
+          <path d="M4 20h16" />
+          <rect x="6" y="12" width="3.2" height="5.5" rx="0.8" />
+          <rect x="10.4" y="7.5" width="3.2" height="10" rx="0.8" />
+          <rect x="14.8" y="4.5" width="3.2" height="13" rx="0.8" />
+        </svg>
+      )
     case 'eye':
       return (
         <svg {...props}>
           <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
           <circle cx="12" cy="12" r="2.5" />
+        </svg>
+      )
+    case 'chevron-left':
+      return (
+        <svg {...props}>
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      )
+    case 'chevron-right':
+      return (
+        <svg {...props}>
+          <path d="M9 18l6-6-6-6" />
         </svg>
       )
     default:

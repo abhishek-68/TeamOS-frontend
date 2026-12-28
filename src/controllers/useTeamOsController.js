@@ -57,7 +57,10 @@ export function useTeamOsController(
   const toastTimerRef = useRef(null)
 
   const [activities, setActivities] = useState([])
+  const [analyticsActivities, setAnalyticsActivities] = useState([])
   const [activityProjectFilterId, setActivityProjectFilterId] = useState(null)
+  const [workspaceTasks, setWorkspaceTasks] = useState([])
+  const [isAnalyticsLoading, setIsAnalyticsLoading] = useState(false)
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
@@ -339,6 +342,8 @@ export function useTeamOsController(
     setAiMeetingSummary(null)
     setSemanticResults([])
     setRagAnswer(null)
+    setWorkspaceTasks([])
+    setAnalyticsActivities([])
     setUnreadWorkspaceChatCount(0)
     setUnreadDmCounts({})
     seenChatMsgIdsRef.current.clear()
@@ -731,6 +736,33 @@ export function useTeamOsController(
     }
   }, [activeTab, selectedWorkspaceId, activityProjectFilterId, notify])
 
+  // Load workspace-wide tasks and activity when viewing Activity (used by Analytics sub-tab)
+  useEffect(() => {
+    let cancelled = false
+    async function loadAnalyticsData() {
+      if (activeTab !== 'activity' || !selectedWorkspaceId) return
+      setIsAnalyticsLoading(true)
+      try {
+        const [taskLists, activityList] = await Promise.all([
+          Promise.all(projects.map((p) => taskModel.listProjectTasks(p.id))),
+          collaborationModel.getWorkspaceActivity(selectedWorkspaceId),
+        ])
+        if (!cancelled) {
+          setWorkspaceTasks(taskLists.flat())
+          setAnalyticsActivities(activityList)
+        }
+      } catch (error) {
+        if (!cancelled) notify('error', error.message)
+      } finally {
+        if (!cancelled) setIsAnalyticsLoading(false)
+      }
+    }
+    loadAnalyticsData()
+    return () => {
+      cancelled = true
+    }
+  }, [activeTab, selectedWorkspaceId, projects, notify])
+
   // Load chat messages when viewing the chat tab
   useEffect(() => {
     let cancelled = false
@@ -761,6 +793,9 @@ export function useTeamOsController(
         destination: `/topic/workspaces/${selectedWorkspaceId}/activity`,
         onMessage: (eventItem) => {
           setActivities((prev) =>
+            prev.some((a) => a.id === eventItem.id) ? prev : [eventItem, ...prev],
+          )
+          setAnalyticsActivities((prev) =>
             prev.some((a) => a.id === eventItem.id) ? prev : [eventItem, ...prev],
           )
         },
@@ -1377,8 +1412,11 @@ export function useTeamOsController(
     addComment,
     deleteComment,
     activities,
+    analyticsActivities,
     activityProjectFilterId,
     setActivityProjectFilterId,
+    workspaceTasks,
+    isAnalyticsLoading,
     notifications,
     unreadCount,
     isNotificationsOpen,

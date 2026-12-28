@@ -1,50 +1,241 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { formatDateTime, formatEnumLabel, getInitials } from '../utils/formatters.js'
+import AnalyticsView from './AnalyticsView.jsx'
+import UiIcon from './UiIcon.jsx'
 
-export function ActivityFeedView({ activities, projects, onOpenProjectActivity, projectFilterId }) {
+const ACTIVITY_CATEGORIES = [
+  { id: 'ALL', label: 'All' },
+  { id: 'TASKS', label: 'Tasks' },
+  { id: 'PROJECTS', label: 'Projects' },
+  { id: 'MEETINGS', label: 'Meetings' },
+  { id: 'DOCUMENTS', label: 'Documents' },
+  { id: 'TEAM', label: 'Team' },
+]
+
+function matchesCategory(type, category) {
+  if (category === 'ALL') return true
+  if (category === 'TASKS') {
+    return type?.startsWith('TASK_') || type === 'SUBTASK_CREATED' || type === 'COMMENT_ADDED'
+  }
+  if (category === 'PROJECTS') return type?.startsWith('PROJECT_')
+  if (category === 'MEETINGS') return type?.startsWith('MEETING_')
+  if (category === 'DOCUMENTS') return type?.startsWith('DOCUMENT_')
+  if (category === 'TEAM') {
+    return type?.startsWith('MEMBER_') || type?.startsWith('WORKSPACE_') || type === 'OWNERSHIP_TRANSFERRED'
+  }
+  return true
+}
+
+function getActivityIcon(type) {
+  if (type === 'COMMENT_ADDED') return 'message-square'
+  if (type?.startsWith('TASK_') || type === 'SUBTASK_CREATED') return 'check-square'
+  if (type?.startsWith('PROJECT_')) return 'kanban'
+  if (type?.startsWith('MEETING_')) return 'calendar'
+  if (type?.startsWith('DOCUMENT_')) return 'file-text'
+  return 'users'
+}
+
+export function ActivityFeedView({
+  activities,
+  analyticsActivities = activities,
+  workspaceTasks = [],
+  isAnalyticsLoading = false,
+  projects,
+  members = [],
+  onOpenProjectActivity,
+  projectFilterId,
+  onOpenTask,
+  onSelectProject,
+}) {
+  const [viewMode, setViewMode] = useState('feed')
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('ALL')
+
+  const memberEmailMap = useMemo(
+    () => new Map(members.map((m) => [m.userId, m.email])),
+    [members],
+  )
+  const projectNameMap = useMemo(
+    () => new Map(projects.map((p) => [p.id, p.name])),
+    [projects],
+  )
+
+  const filteredActivities = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    return activities.filter((item) => {
+      if (!matchesCategory(item.type, category)) return false
+      if (!query) return true
+      const email = (item.actorEmail || memberEmailMap.get(item.actorId) || '').toLowerCase()
+      const projectName = (item.projectName || projectNameMap.get(item.projectId) || '').toLowerCase()
+      const taskTitle = (item.taskTitle || '').toLowerCase()
+      const actorName = (item.actorName || '').toLowerCase()
+      const summary = (item.summary || '').toLowerCase()
+      return (
+        actorName.includes(query) ||
+        email.includes(query) ||
+        summary.includes(query) ||
+        taskTitle.includes(query) ||
+        projectName.includes(query)
+      )
+    })
+  }, [activities, category, search, memberEmailMap, projectNameMap])
+
   return (
     <div>
       <div className="tos-card tos-project-hero" style={{ marginBottom: 18 }}>
         <div className="tos-project-hero-top">
-          <div>
+          <div className="tos-activity-title-group">
             <h1 className="tos-header-title">Activity</h1>
+            <div className="tos-activity-tabs" role="tablist" aria-label="Activity view mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'feed'}
+                className={`tos-activity-tab ${viewMode === 'feed' ? 'active' : ''}`}
+                onClick={() => setViewMode('feed')}
+              >
+                <UiIcon name="activity" size={13} />
+                <span>Feed</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'analytics'}
+                className={`tos-activity-tab ${viewMode === 'analytics' ? 'active' : ''}`}
+                onClick={() => setViewMode('analytics')}
+              >
+                <UiIcon name="bar-chart" size={13} />
+                <span>Analytics</span>
+              </button>
+            </div>
           </div>
-          <select
-            className="tos-select"
-            value={projectFilterId ?? ''}
-            onChange={(e) => onOpenProjectActivity(e.target.value ? Number(e.target.value) : null)}
-            aria-label="Filter activity by project"
-          >
-            <option value="">All workspace activity</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-        </div>
-      </div>
 
-      <div className="tos-card tos-panel">
-        {activities.length === 0 ? (
-          <p style={{ margin: 0, color: '#85867e', fontSize: 13 }}>
-            No activity yet.
-          </p>
-        ) : (
-          <div className="tos-activity-list">
-            {activities.map((item) => (
-              <div key={item.id} className="tos-activity-row">
-                <span className="tos-avatar sm">{getInitials(item.actorName)}</span>
-                <div className="tos-activity-body">
-                  <div className="tos-activity-summary">{item.summary}</div>
-                  <div className="tos-activity-meta">
-                    <span className="tos-badge tos-badge-status-TODO">{formatEnumLabel(item.type)}</span>
-                    <span>{formatDateTime(item.createdAt)}</span>
-                  </div>
-                </div>
-              </div>
+          <div className="tos-actions-row">
+            {viewMode === 'feed' && (
+              <input
+                type="search"
+                className="tos-input"
+                style={{ minWidth: 220 }}
+                placeholder="Search person, email, or task…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search activity"
+              />
+            )}
+            <select
+              className="tos-select"
+              value={projectFilterId ?? ''}
+              onChange={(e) => onOpenProjectActivity(e.target.value ? Number(e.target.value) : null)}
+              aria-label="Filter activity by project"
+            >
+              <option value="">All projects</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {viewMode === 'feed' && (
+          <div className="tos-activity-tabs" role="tablist" aria-label="Activity categories">
+            {ACTIVITY_CATEGORIES.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={category === tab.id}
+                className={`tos-activity-tab ${category === tab.id ? 'active' : ''}`}
+                onClick={() => setCategory(tab.id)}
+              >
+                {tab.label}
+              </button>
             ))}
           </div>
         )}
       </div>
+
+      {viewMode === 'analytics' ? (
+        <AnalyticsView
+          embedded
+          controlledProjectId={projectFilterId ?? ''}
+          projects={projects}
+          tasks={workspaceTasks}
+          members={members}
+          activities={analyticsActivities}
+          isLoading={isAnalyticsLoading}
+          onSelectProject={onSelectProject}
+        />
+      ) : (
+        <div className="tos-card tos-panel">
+          {filteredActivities.length === 0 ? (
+            <p style={{ margin: 0, color: '#6e6e73', fontSize: 13 }}>
+              No matching activity yet.
+            </p>
+          ) : (
+            <div className="tos-activity-timeline">
+              {filteredActivities.map((item) => {
+                const actorEmail = item.actorEmail || memberEmailMap.get(item.actorId) || ''
+                const projectName = item.projectName || projectNameMap.get(item.projectId) || ''
+                const canOpenTask = Boolean(item.taskId && item.type !== 'TASK_DELETED' && onOpenTask)
+                const isDoneEvent = item.type === 'TASK_UPDATED' && item.summary?.includes('(DONE)')
+
+                return (
+                  <article key={item.id} className="tos-activity-card">
+                    <span className="tos-avatar">{getInitials(item.actorName)}</span>
+
+                    <div className="tos-activity-body">
+                      <div className="tos-activity-head">
+                        <div className="tos-activity-actor">
+                          <strong>{item.actorName || 'Member'}</strong>
+                          {actorEmail && <span className="tos-activity-email">{actorEmail}</span>}
+                        </div>
+                        <time className="tos-activity-time">{formatDateTime(item.createdAt)}</time>
+                      </div>
+
+                      <p className="tos-activity-summary">{item.summary}</p>
+
+                      <div className="tos-activity-meta">
+                        <span className={`tos-activity-type ${isDoneEvent ? 'done' : ''}`}>
+                          <UiIcon name={getActivityIcon(item.type)} size={12} />
+                          <span>{isDoneEvent ? 'Task Completed' : formatEnumLabel(item.type)}</span>
+                        </span>
+
+                        {projectName && (
+                          <span className="tos-stat-pill">
+                            <UiIcon name="kanban" size={12} />
+                            <span>{projectName}</span>
+                          </span>
+                        )}
+
+                        {item.taskId && (
+                          canOpenTask ? (
+                            <button
+                              type="button"
+                              className="tos-activity-task-link"
+                              onClick={() => onOpenTask(item.taskId)}
+                            >
+                              <UiIcon name="check-square" size={12} />
+                              <span>
+                                #{item.taskId}
+                                {item.taskTitle ? ` · ${item.taskTitle}` : ''}
+                              </span>
+                            </button>
+                          ) : (
+                            <span className="tos-stat-pill">
+                              #{item.taskId}
+                              {item.taskTitle ? ` · ${item.taskTitle}` : ''}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
