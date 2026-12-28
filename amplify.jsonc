@@ -1,0 +1,26 @@
+{
+    "name": "teamos",
+    "deploy": {
+        "install": "npm ci",
+        "build": "npm run build",
+        "output_directory": "dist"
+    },
+    "routes": {
+        "/login": {
+            "to": "/index.html",
+            "status": 200
+        },
+        "/signup": {
+            "to": "/index.html",
+            "status": 200
+        },
+        "/forgot-password": {
+            "to": "/index.html",
+            "status": 200
+        },
+        "/reset-password": {
+            "to": "/index.html",
+            "status": 200
+        }
+    }
+}
