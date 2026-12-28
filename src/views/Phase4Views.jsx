@@ -335,9 +335,6 @@ export function MeetingsView({
         <div className="tos-project-hero-top">
           <div>
             <h1 className="tos-header-title">Meetings</h1>
-            <p className="tos-project-desc">
-              Schedule team syncs, capture agendas and notes, and track follow-up action items.
-            </p>
           </div>
           {canWrite && (
             <button
@@ -693,10 +690,7 @@ export function DocumentsView({
       <div className="tos-card tos-project-hero" style={{ marginBottom: 18 }}>
         <div className="tos-project-hero-top">
           <div>
-            <h1 className="tos-header-title">Team Documents</h1>
-            <p className="tos-project-desc">
-              Create shared specs, notes, and runbooks with automatic version history.
-            </p>
+            <h1 className="tos-header-title">Documents</h1>
           </div>
           <div className="tos-actions-row">
             <input

@@ -55,22 +55,12 @@ function WelcomePanel({ onBackHome }) {
           </Link>
         </div>
         <div className="welcome-copy">
-          <span className="eyebrow"><span className="eyebrow-dot" /> YOUR TEAM, IN SYNC</span>
-          <h1>Make great work<br />happen <span>together.</span></h1>
-          <p>One calm, connected place for your team to focus, collaborate, and move forward.</p>
-        </div>
-        <div className="quote-card">
-          <div className="quote-stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <p>“Finally, a workspace that makes our whole team feel a little more in sync.”</p>
-          <div className="quote-author">
-            <span className="avatar">JD</span>
-            <span><strong>Jamie Davis</strong><small>Product lead at Northstar</small></span>
-          </div>
+          <h1>One workspace for<br />your whole <span>team.</span></h1>
+          <p>Projects, tasks, chat, meetings, documents, and TeamPilot AI in one place.</p>
         </div>
       </div>
       <div className="welcome-footer">
-        <span>© 2026 TeamOS</span>
-        <span className="footer-note"><span className="status-dot" /> Built for teams that care</span>
+        <span>© {new Date().getFullYear()} TeamOS</span>
       </div>
       <div className="decorative-orb orb-one" />
       <div className="decorative-orb orb-two" />
@@ -142,9 +132,9 @@ function AuthForm({
   const kicker = isForgot
     ? 'PASSWORD RECOVERY'
     : isReset
-      ? 'CHOOSE A NEW PASSWORD'
+      ? 'NEW PASSWORD'
       : isSignup
-        ? 'GET STARTED FOR FREE'
+        ? 'GET STARTED'
         : 'WELCOME BACK'
 
   const headingTitle = isForgot
@@ -156,12 +146,12 @@ function AuthForm({
         : 'Sign in to TeamOS'
 
   const headingSubtitle = isForgot
-    ? 'Enter your work email and we will send you a 15-minute reset link.'
+    ? 'Enter your email to receive a reset link.'
     : isReset
-      ? 'Paste or verify your reset token and choose a strong new password.'
+      ? 'Enter your reset token and choose a new password.'
       : isSignup
-        ? 'Bring your team together and do your best work.'
-        : 'Pick up right where your team left off.'
+        ? 'Set up your TeamOS account.'
+        : 'Sign in to your workspace.'
 
   return (
     <section className="form-panel" aria-label={headingTitle}>
@@ -239,16 +229,10 @@ function AuthForm({
 
             <button className="submit-button" type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? <><span className="spinner" aria-hidden="true" />Sending reset instructions…</>
+                ? <><span className="spinner" aria-hidden="true" />Sending…</>
                 : <>Send reset link<span aria-hidden="true">→</span></>}
             </button>
-            <div className="form-divider"><span /> <small>REMEMBERED YOUR PASSWORD?</small> <span /></div>
-            <p className="switch-prompt">
-              Already have a reset token?
-              <Link className="text-button" to="/reset-password" onClick={() => onChangeMode('reset')}>
-                Enter token
-              </Link>
-              <span>·</span>
+            <p className="switch-prompt" style={{ marginTop: 4 }}>
               <Link className="text-button" to="/login" onClick={() => onChangeMode('login')}>
                 Back to sign in
               </Link>
@@ -319,11 +303,9 @@ function AuthForm({
                 ? <><span className="spinner" aria-hidden="true" />Updating password…</>
                 : <>Reset password<span aria-hidden="true">→</span></>}
             </button>
-            <div className="form-divider"><span /> <small>BACK TO SIGN IN</small> <span /></div>
-            <p className="switch-prompt">
-              Ready to sign in?
+            <p className="switch-prompt" style={{ marginTop: 4 }}>
               <Link className="text-button" to="/login" onClick={() => onChangeMode('login')}>
-                Go to sign in
+                Back to sign in
               </Link>
             </p>
           </form>
@@ -402,11 +384,10 @@ function AuthForm({
 
             <button className="submit-button" type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? <><span className="spinner" aria-hidden="true" />{isSignup ? 'Creating your account…' : 'Signing you in…'}</>
-                : <>{isSignup ? 'Create your free account' : 'Sign in'}<span aria-hidden="true">→</span></>}
+                ? <><span className="spinner" aria-hidden="true" />{isSignup ? 'Creating account…' : 'Signing in…'}</>
+                : <>{isSignup ? 'Create account' : 'Sign in'}<span aria-hidden="true">→</span></>}
             </button>
-            <div className="form-divider"><span /> <small>YOUR WORKSPACE, YOUR WAY</small> <span /></div>
-            <p className="switch-prompt">
+            <p className="switch-prompt" style={{ marginTop: 4 }}>
               {isSignup ? 'Already have an account?' : 'New to TeamOS?'}
               <button type="button" className="text-button" onClick={() => onChangeMode(isSignup ? 'login' : 'signup')}>
                 {isSignup ? 'Sign in' : 'Create an account'}
@@ -414,10 +395,8 @@ function AuthForm({
             </p>
           </form>
         )}
-
-        <p className="secure-note"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.75" y="7" width="10.5" height="7" rx="1.5" /><path d="M5 7V5a3 3 0 0 1 6 0v2" /></svg>Your information is encrypted and secure</p>
       </div>
-      <div className="form-footer"><span>Need a hand?</span> <a href="mailto:support@teamos.app">Contact support</a><span className="footer-separator">·</span><a href="#help">Help center</a></div>
+      <div className="form-footer" />
     </section>
   )
 }

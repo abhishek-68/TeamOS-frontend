@@ -7,10 +7,7 @@ export function ActivityFeedView({ activities, projects, onOpenProjectActivity, 
       <div className="tos-card tos-project-hero" style={{ marginBottom: 18 }}>
         <div className="tos-project-hero-top">
           <div>
-            <h1 className="tos-header-title">Team Activity Feed</h1>
-            <p className="tos-project-desc">
-              Real-time audit trail of workspace updates, projects, tasks, assignments, and comments.
-            </p>
+            <h1 className="tos-header-title">Activity</h1>
           </div>
           <select
             className="tos-select"
@@ -29,7 +26,7 @@ export function ActivityFeedView({ activities, projects, onOpenProjectActivity, 
       <div className="tos-card tos-panel">
         {activities.length === 0 ? (
           <p style={{ margin: 0, color: '#85867e', fontSize: 13 }}>
-            No activity recorded yet. Create a project or task to see live events here.
+            No activity yet.
           </p>
         ) : (
           <div className="tos-activity-list">
@@ -130,14 +127,14 @@ export function ChatView({
             </span>
           </div>
           <span className={`tos-ws-status ${wsStatus}`}>
-            {wsStatus === 'connected' ? '● Live' : wsStatus === 'connecting' ? '○ Connecting' : '○ REST Mode'}
+            {wsStatus === 'connected' ? '● Live' : wsStatus === 'connecting' ? '○ Connecting' : '○ Offline'}
           </span>
         </div>
 
         <div className="tos-chat-messages">
           {messages.length === 0 ? (
             <div style={{ margin: 'auto', textAlign: 'center', color: '#8a8b82', fontSize: 13 }}>
-              No messages yet. Say hello to start the conversation.
+              No messages yet.
             </div>
           ) : (
             messages.map((msg) => {
@@ -216,7 +213,7 @@ export function NotificationsDrawer({
         <div className="tos-drawer-body">
           {notifications.length === 0 ? (
             <p style={{ color: '#84857c', fontSize: 13 }}>
-              You’re all caught up. Task assignments, comments, and direct messages will appear here.
+              No notifications yet.
             </p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

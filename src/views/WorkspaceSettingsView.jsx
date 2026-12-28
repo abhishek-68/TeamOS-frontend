@@ -41,10 +41,7 @@ export default function WorkspaceSettingsView({
   return (
     <div className="tos-settings-grid">
       <section className="tos-card tos-panel">
-        <h3>Workspace Details</h3>
-        <p className="tos-panel-sub">
-          Manage how this workspace appears to your team.
-        </p>
+        <h3 style={{ marginBottom: 14 }}>Workspace Details</h3>
 
         <form onSubmit={handleWorkspaceSave} style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 540 }}>
           <div className="tos-field">
@@ -84,7 +81,7 @@ export default function WorkspaceSettingsView({
       <section className="tos-card tos-panel">
         <h3>Team Members ({members.length})</h3>
         <p className="tos-panel-sub">
-          Add registered TeamOS users by email and manage workspace permissions.
+          Invite teammates by email and manage roles.
         </p>
 
         {isAdminOrOwner && (
@@ -183,9 +180,9 @@ export default function WorkspaceSettingsView({
 
       {isOwner && (
         <section className="tos-card tos-panel tos-danger-zone">
-          <h3>Ownership & Danger Zone</h3>
+          <h3>Ownership &amp; Deletion</h3>
           <p className="tos-panel-sub">
-            Transfer ownership to another member before leaving, or permanently delete this workspace and all its projects/tasks.
+            Transfer ownership or permanently delete this workspace.
           </p>
           <div className="tos-actions-row">
             {members.length > 1 && (

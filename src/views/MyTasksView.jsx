@@ -7,10 +7,7 @@ export default function MyTasksView({ tasks, projects, onOpenTask }) {
     <div>
       <div className="tos-card tos-project-hero" style={{ marginBottom: 18 }}>
         <div>
-          <h1 className="tos-header-title">My Assigned Tasks</h1>
-          <p className="tos-project-desc">
-            Every task assigned to you across all projects in this workspace.
-          </p>
+          <h1 className="tos-header-title">My Tasks</h1>
         </div>
       </div>
 
@@ -29,7 +26,7 @@ export default function MyTasksView({ tasks, projects, onOpenTask }) {
             {tasks.length === 0 ? (
               <tr>
                 <td colSpan={5} style={{ textAlign: 'center', color: '#85867e', padding: 32 }}>
-                  You don’t have any tasks assigned in this workspace yet.
+                  No tasks assigned to you yet.
                 </td>
               </tr>
             ) : (

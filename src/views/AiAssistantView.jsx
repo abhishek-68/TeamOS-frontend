@@ -76,7 +76,7 @@ export default function AiAssistantView({
               <span>TeamPilot AI</span>
             </h1>
             <p className="tos-project-desc">
-              Project health insights, risk detection, natural-language Q&amp;A, and smart task planning.
+              Project insights, Q&amp;A, task planning, and workspace search.
             </p>
           </div>
           <div className="tos-actions-row">
@@ -115,7 +115,6 @@ export default function AiAssistantView({
             <section className="tos-card tos-panel">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
                 <h3 style={{ margin: 0 }}>Project Insights — {insights.projectName}</h3>
-                <span className="tos-role-pill">{insights.provider}</span>
               </div>
               <p className="tos-panel-sub" style={{ color: '#33352f', fontSize: 14, marginBottom: 14 }}>
                 {insights.executiveSummary}
@@ -168,27 +167,23 @@ export default function AiAssistantView({
           )}
 
           <section className="tos-card tos-panel">
-            <h3>Ask TeamPilot About {activeProject.name}</h3>
-            <p className="tos-panel-sub">
-              Ask about overdue work, unassigned priorities, meetings, or task progress.
-            </p>
-            <form className="tos-inline-form" onSubmit={handleAsk} style={{ marginBottom: answer ? 14 : 0 }}>
+            <h3>Ask About {activeProject.name}</h3>
+            <form className="tos-inline-form" onSubmit={handleAsk} style={{ marginTop: 10, marginBottom: answer ? 14 : 0 }}>
               <input
                 className="tos-input"
-                placeholder="e.g. Which tasks are overdue or unassigned?"
+                placeholder="Ask a question about this project…"
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
               />
               <button type="submit" className="tos-btn tos-btn-primary" disabled={isBusy || !question.trim()}>
-                Ask AI
+                Ask
               </button>
             </form>
 
             {answer && (
               <div className="tos-comment-card">
                 <div className="tos-comment-head">
-                  <strong>TeamPilot Answer</strong>
-                  <span className="tos-role-pill">{answer.provider}</span>
+                  <strong>Answer</strong>
                 </div>
                 <p className="tos-comment-body" style={{ marginBottom: 8 }}>{answer.answer}</p>
                 {answer.referencedTaskIds?.length > 0 && (
@@ -210,14 +205,11 @@ export default function AiAssistantView({
           </section>
 
           <section className="tos-card tos-panel">
-            <h3>AI Task Planner</h3>
-            <p className="tos-panel-sub">
-              Describe what needs to be built and let TeamPilot suggest a title, priority, deadline, and subtasks.
-            </p>
-            <form className="tos-inline-form" onSubmit={handleSuggest} style={{ marginBottom: taskSuggestion ? 14 : 0 }}>
+            <h3>Task Planner</h3>
+            <form className="tos-inline-form" onSubmit={handleSuggest} style={{ marginTop: 10, marginBottom: taskSuggestion ? 14 : 0 }}>
               <input
                 className="tos-input"
-                placeholder="e.g. urgent fix for token refresh race condition"
+                placeholder="Describe a task to generate title, priority, and subtasks…"
                 value={taskPrompt}
                 onChange={(e) => setTaskPrompt(e.target.value)}
               />
@@ -261,10 +253,10 @@ export default function AiAssistantView({
           </section>
 
           <section className="tos-card tos-panel">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
               <h3 style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <UiIcon name="search" size={17} />
-                <span>Semantic Search &amp; RAG Knowledge Base</span>
+                <span>Workspace Search &amp; AI</span>
               </h3>
               <button
                 type="button"
@@ -273,17 +265,14 @@ export default function AiAssistantView({
                 onClick={() => onReindexWorkspace?.()}
               >
                 <UiIcon name="refresh" size={13} />
-                <span>{isSearchBusy ? 'Indexing…' : 'Reindex Workspace'}</span>
+                <span>{isSearchBusy ? 'Updating…' : 'Refresh index'}</span>
               </button>
             </div>
-            <p className="tos-panel-sub">
-              Search tasks, meetings, documents, projects, comments, and workspace chat by meaning — or synthesize a cited answer with RAG.
-            </p>
 
             <form className="tos-inline-form" onSubmit={handleSemanticSearch} style={{ marginBottom: 10 }}>
               <input
                 className="tos-input"
-                placeholder="e.g. Where did we discuss payment retries or token security?"
+                placeholder="Search across projects, tasks, meetings, docs, and chat…"
                 value={semanticQuery}
                 onChange={(e) => setSemanticQuery(e.target.value)}
               />
@@ -293,7 +282,7 @@ export default function AiAssistantView({
                 disabled={isSearchBusy || !semanticQuery.trim()}
               >
                 <UiIcon name="search" size={14} />
-                <span>Semantic Search</span>
+                <span>Search</span>
               </button>
               <button
                 type="button"
@@ -302,7 +291,7 @@ export default function AiAssistantView({
                 onClick={handleRagAsk}
               >
                 <UiIcon name="teampilot" size={15} />
-                <span>Ask with RAG</span>
+                <span>Ask AI</span>
               </button>
             </form>
 
@@ -311,16 +300,16 @@ export default function AiAssistantView({
                 className="tos-select"
                 value={selectedSourceType}
                 onChange={(e) => setSelectedSourceType(e.target.value)}
-                aria-label="Filter knowledge source type"
+                aria-label="Filter source type"
                 style={{ width: 'auto' }}
               >
-                <option value="">All Knowledge Types</option>
+                <option value="">All types</option>
                 <option value="PROJECT">Projects</option>
                 <option value="TASK">Tasks</option>
-                <option value="TASK_COMMENT">Task Comments</option>
+                <option value="TASK_COMMENT">Comments</option>
                 <option value="MEETING">Meetings</option>
                 <option value="DOCUMENT">Documents</option>
-                <option value="CHAT_MESSAGE">Workspace Chat</option>
+                <option value="CHAT_MESSAGE">Chat</option>
               </select>
 
               {activeProject && (
@@ -330,7 +319,7 @@ export default function AiAssistantView({
                     checked={scopeToProject}
                     onChange={(e) => setScopeToProject(e.target.checked)}
                   />
-                  Scope to {activeProject.name}
+                  {activeProject.name} only
                 </label>
               )}
             </div>
@@ -338,13 +327,7 @@ export default function AiAssistantView({
             {ragAnswer && (
               <div className="tos-comment-card" style={{ marginBottom: semanticResults.length > 0 ? 12 : 0 }}>
                 <div className="tos-comment-head">
-                  <strong>RAG Grounded Answer</strong>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <span className="tos-role-pill">{ragAnswer.provider}</span>
-                    {ragAnswer.embeddingModel && (
-                      <span className="tos-stat-pill">{ragAnswer.embeddingModel}</span>
-                    )}
-                  </div>
+                  <strong>Answer</strong>
                 </div>
                 <p className="tos-comment-body" style={{ marginBottom: 8 }}>{ragAnswer.answer}</p>
                 {ragAnswer.suggestedNextSteps?.length > 0 && (

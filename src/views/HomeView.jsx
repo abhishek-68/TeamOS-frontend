@@ -6,63 +6,57 @@ import './HomeView.css'
 const CAPABILITIES = [
   {
     icon: 'shield',
-    tag: 'WORKSPACES & RBAC',
-    title: 'Multi-tenant team structure',
-    description:
-      'Keep client teams or departments isolated inside dedicated workspaces with Owner, Admin, Member, and Viewer access levels and clean ownership transfer.',
+    tag: 'WORKSPACES',
+    title: 'Workspaces & permissions',
+    description: 'Separate teams and projects with Owner, Admin, Member, and Viewer roles.',
   },
   {
     icon: 'kanban',
-    tag: 'PROJECTS & KANBAN',
-    title: 'Tasks, subtasks, and comments',
-    description:
-      'Organize work across Planning, Active, Hold, and Completed projects with Kanban boards, priority tracking, deadlines, nested subtasks, and team discussions.',
+    tag: 'PROJECTS & TASKS',
+    title: 'Kanban boards & subtasks',
+    description: 'Track priorities, deadlines, nested subtasks, and discussions in one place.',
   },
   {
     icon: 'message-square',
-    tag: 'REAL-TIME COLLABORATION',
-    title: 'Live activity, inbox & team chat',
-    description:
-      'Stay aligned via STOMP WebSockets — instant activity feeds, unread notification badges, workspace chat channels, and private direct messages.',
+    tag: 'COLLABORATION',
+    title: 'Team chat & live updates',
+    description: 'Channels, direct messages, activity feeds, and instant notifications.',
   },
   {
     icon: 'calendar',
-    tag: 'MEETINGS & ACTION ITEMS',
-    title: 'Structured syncs with follow-ups',
-    description:
-      'Schedule team meetings, track attendee RSVPs (Invited, Accepted, Declined), capture meeting notes and outcomes, and convert decisions into checkable action items.',
+    tag: 'MEETINGS',
+    title: 'Syncs, RSVPs & actions',
+    description: 'Schedule meetings, capture notes, and track follow-up action items.',
   },
   {
     icon: 'file-text',
-    tag: 'DOCUMENTS & VERSIONS',
-    title: 'Living specs with snapshot restore',
-    description:
-      'Create searchable workspace documentation with tag filters, automatic revision snapshots on every title or content edit, and one-click version restore.',
+    tag: 'DOCUMENTS',
+    title: 'Versioned team docs',
+    description: 'Write shared docs with automatic revision history and one-click restore.',
   },
   {
     icon: 'teampilot',
     tag: 'TEAMPILOT AI',
-    title: 'Project, meeting & task intelligence',
-    description:
-      'Generate executive health insights, detect overdue or unassigned risks, summarize meeting outcomes into action items, and break complex tasks into subtasks.',
+    title: 'Insights & smart search',
+    description: 'Summarize meetings, break down tasks, and search across workspace history.',
   },
 ]
 
-const RAG_PILLARS = [
+const AI_PILLARS = [
   {
     step: '01',
-    title: 'Automatic After-Commit Indexing',
-    body: 'Projects, tasks, comments, meetings, documents, and workspace chat sync into the MySQL knowledge_vectors store automatically after every save — while private DMs stay excluded.',
+    title: 'Always up to date',
+    body: 'Projects, tasks, meetings, documents, and team chat stay searchable as your team works.',
   },
   {
     step: '02',
-    title: 'Hybrid Semantic Embeddings',
-    body: 'Embeds knowledge with Google Gemini text-embedding-004 when configured, or switches seamlessly to deterministic 256-dim local-semantic-v1 vectors for zero-dependency offline accuracy.',
+    title: 'Search by meaning',
+    body: 'Find relevant tasks, decisions, and docs even when you do not remember exact keywords.',
   },
   {
     step: '03',
-    title: 'Cited RAG Synthesis',
-    body: 'Retrieve the top matching workspace context by cosine similarity plus lexical overlap, then synthesize grounded answers with clickable [TASK #ID] and [DOCUMENT #ID] citations.',
+    title: 'Source-backed answers',
+    body: 'Ask questions and jump directly to the referenced tasks, meetings, or documents.',
   },
 ]
 
@@ -70,12 +64,10 @@ const ROLES = [
   {
     name: 'Owner',
     icon: 'shield',
-    badge: 'Full Control',
+    badge: 'Full Access',
     points: [
-      'Manage workspace settings & deletion',
-      'Promote, demote, or remove any member',
-      'Transfer workspace ownership safely',
-      'Full access to projects, docs, AI & RAG',
+      'Workspace settings & ownership transfer',
+      'Full member, project, and data control',
     ],
   },
   {
@@ -83,10 +75,8 @@ const ROLES = [
     icon: 'users',
     badge: 'Team Lead',
     points: [
-      'Invite members & adjust team roles',
-      'Create, update & delete projects',
-      'Run AI action extraction & breakdowns',
-      'Moderate tasks, meetings & documents',
+      'Invite members and manage team roles',
+      'Create, edit, and organize projects',
     ],
   },
   {
@@ -94,10 +84,8 @@ const ROLES = [
     icon: 'user',
     badge: 'Contributor',
     points: [
-      'Create & update tasks, subtasks & comments',
-      'Join meetings, RSVP & toggle action items',
-      'Author versioned docs & workspace chat',
-      'Ask TeamPilot AI & search knowledge base',
+      'Manage tasks, meetings, docs, and chat',
+      'Use TeamPilot AI and workspace search',
     ],
   },
   {
@@ -105,23 +93,10 @@ const ROLES = [
     icon: 'eye',
     badge: 'Read Only',
     points: [
-      'Browse workspace projects & task boards',
-      'Read documents, version history & feeds',
-      'Run semantic search & read-only AI Q&A',
-      'Protected from making destructive writes',
+      'Browse projects, tasks, docs, and feeds',
+      'Search knowledge without making edits',
     ],
   },
-]
-
-const STACK = [
-  'Java 21',
-  'Spring Boot 4.1.2',
-  'Spring Security + HS256 JWT',
-  'MySQL 8 + Spring Data JPA',
-  'STOMP WebSockets',
-  'Google Gemini + Offline Fallback',
-  'Vector Search & RAG',
-  'React + Vite',
 ]
 
 export default function HomeView({ isAuthenticated = false, onLogout }) {
@@ -137,10 +112,9 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
           </Link>
 
           <div className="home-nav-links">
-            <a href="#platform">Platform</a>
-            <a href="#rag">AI &amp; RAG</a>
+            <a href="#platform">Features</a>
+            <a href="#ai">TeamPilot AI</a>
             <a href="#roles">Roles</a>
-            <a href="#architecture">Architecture</a>
           </div>
 
           <div className="home-nav-actions">
@@ -175,15 +149,13 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
         <section className="home-hero">
           <div className="home-hero-copy">
             <span className="home-eyebrow">
-              <span className="home-dot" /> MULTI-TENANT TEAM OPERATING SYSTEM
+              <span className="home-dot" /> TEAM WORKSPACE
             </span>
             <h1>
-              Run projects, teams, and AI knowledge in <span>one calm workspace.</span>
+              Projects, chat, docs, and AI in <span>one calm workspace.</span>
             </h1>
             <p className="home-hero-lead">
-              TeamOS brings together workspace permissions, Kanban task execution, real-time STOMP
-              collaboration, versioned documentation, structured meetings, and TeamPilot RAG intelligence
-              inside one unified platform.
+              Keep tasks, meetings, team discussions, and documentation organized in one place with built-in AI assistance.
             </p>
             <div className="home-hero-cta">
               {isAuthenticated ? (
@@ -193,39 +165,39 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
                   </Link>
                   <Link className="home-btn home-btn-outline home-btn-lg" to="/app/ai">
                     <UiIcon name="teampilot" size={16} />
-                    <span>Open TeamPilot AI</span>
+                    <span>TeamPilot AI</span>
                   </Link>
                 </>
               ) : (
                 <>
                   <Link className="home-btn home-btn-primary home-btn-lg" to="/signup">
-                    Create free account <span aria-hidden="true">→</span>
+                    Create account <span aria-hidden="true">→</span>
                   </Link>
                   <Link className="home-btn home-btn-outline home-btn-lg" to="/login">
-                    Sign in to workspace
+                    Sign in
                   </Link>
                 </>
               )}
             </div>
             <div className="home-metrics" aria-label="Platform highlights">
               <div>
-                <strong>6 Modules</strong>
-                <span>Workspaces, Tasks, Chat, Meetings, Docs, AI</span>
+                <strong>Projects &amp; Tasks</strong>
+                <span>Kanban boards, subtasks, and filters</span>
               </div>
               <div>
-                <strong>Real-Time</strong>
-                <span>STOMP WebSockets + persistent inbox</span>
+                <strong>Live Collaboration</strong>
+                <span>Team channels, DMs, and inbox</span>
               </div>
               <div>
-                <strong>RAG Built-In</strong>
-                <span>Semantic search across workspace memory</span>
+                <strong>TeamPilot AI</strong>
+                <span>Insights, summaries, and search</span>
               </div>
             </div>
           </div>
 
           <aside className="home-preview-card" aria-label="Workspace product preview">
             <div className="home-window-bar" aria-hidden="true">
-              <span className="home-window-url">teamos://workspace/core</span>
+              <span className="home-window-url">Core Workspace</span>
             </div>
 
             <div className="home-preview-top">
@@ -237,7 +209,7 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
                   height="26"
                   style={{ borderRadius: 7, display: 'block' }}
                 />
-                <strong>TeamOS Core · Sprint Workspace</strong>
+                <strong>Core Sprint</strong>
               </div>
               <span className="home-pill" style={{ gap: 6 }}>
                 <UiIcon name="teampilot" size={14} />
@@ -247,39 +219,37 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
 
             <div className="home-preview-stats">
               <span className="home-stat">Completion <strong>84%</strong></span>
-              <span className="home-stat">Active Sprint <strong>12 Tasks</strong></span>
-              <span className="home-stat">Indexed Vectors <strong>6 Sources</strong></span>
+              <span className="home-stat">Active <strong>12 Tasks</strong></span>
             </div>
 
             <div className="home-preview-panel">
               <div className="home-preview-panel-head">
-                <small>TEAMPILOT RAG QUERY</small>
+                <small>TEAMPILOT</small>
                 <span className="home-pill-dark">92% match</span>
               </div>
               <p className="home-preview-question">
-                “Where did we finalize JWT rotation and Stripe retry deadlines?”
+                “Where are the release deadlines and action items?”
               </p>
               <p className="home-preview-answer">
-                Rotation policy is defined in <strong>[DOCUMENT #14] Auth Token RFC</strong> and
-                webhook idempotency is tracked in <strong>[TASK #201] Fix Stripe retry</strong>.
+                Tracked in <strong>Q4 Release Sync</strong> and <strong>Billing Retry</strong>.
               </p>
             </div>
 
             <div className="home-preview-rows">
               <div className="home-preview-row">
-                <span className="home-badge-type">TASK #201</span>
-                <span className="home-row-title">Stripe webhook idempotency</span>
+                <span className="home-badge-type">TASK</span>
+                <span className="home-row-title">Finalize release checklist</span>
                 <span className="home-badge-status">IN PROGRESS</span>
               </div>
               <div className="home-preview-row">
-                <span className="home-badge-type">MEETING #34</span>
+                <span className="home-badge-type">MEETING</span>
                 <span className="home-row-title">Q4 Release Readiness Sync</span>
                 <span className="home-badge-status">3 ACTIONS</span>
               </div>
               <div className="home-preview-row">
-                <span className="home-badge-type">DOC #14</span>
-                <span className="home-row-title">Auth Token RFC (v3)</span>
-                <span className="home-badge-status">VERSIONED</span>
+                <span className="home-badge-type">DOC</span>
+                <span className="home-row-title">Deployment Runbook</span>
+                <span className="home-badge-status">v3</span>
               </div>
             </div>
           </aside>
@@ -287,12 +257,8 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
 
         <section id="platform" className="home-section">
           <div className="home-section-head">
-            <span className="home-eyebrow">COMPLETE PLATFORM</span>
-            <h2>Everything modern engineering &amp; product teams need in sync</h2>
-            <p>
-              No scattered spreadsheets, detached chat threads, or lost meeting notes. Every artifact lives in
-              one workspace graph with fine-grained permissions.
-            </p>
+            <span className="home-eyebrow">FEATURES</span>
+            <h2>Everything your team needs in one place</h2>
           </div>
 
           <div className="home-feature-grid">
@@ -311,26 +277,24 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
           </div>
         </section>
 
-        <section id="rag" className="home-dark-band">
+        <section id="ai" className="home-dark-band">
           <div className="home-dark-inner">
             <div className="home-dark-head">
               <div>
                 <span className="home-eyebrow home-eyebrow-light">
-                  <span className="home-dot" /> SEMANTIC SEARCH &amp; VECTOR RAG
+                  <span className="home-dot" /> TEAMPILOT AI
                 </span>
                 <h2>
-                  Ask natural-language questions across your entire <span>team memory.</span>
+                  Find answers across your <span>entire workspace.</span>
                 </h2>
               </div>
               <p>
-                TeamPilot embeds projects, tasks, comments, meetings, documents, and team chat into a
-                persistent vector index — giving instant answers with verifiable source citations, both with
-                Google Gemini or offline.
+                Ask questions in plain language and get answers grounded in your tasks, meetings, documents, and team discussions.
               </p>
             </div>
 
             <div className="home-rag-grid">
-              {RAG_PILLARS.map((pillar) => (
+              {AI_PILLARS.map((pillar) => (
                 <article key={pillar.step} className="home-rag-card">
                   <span className="home-rag-step">{pillar.step}</span>
                   <h3>{pillar.title}</h3>
@@ -343,12 +307,8 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
 
         <section id="roles" className="home-section">
           <div className="home-section-head">
-            <span className="home-eyebrow">ACCESS CONTROL</span>
-            <h2>Workspace-scoped role permissions built into every endpoint</h2>
-            <p>
-              Stateless HS256 JWT authentication combined with per-workspace membership validation guarantees
-              strict tenant isolation and predictable permissions.
-            </p>
+            <span className="home-eyebrow">ROLES</span>
+            <h2>Clear access control for every team</h2>
           </div>
 
           <div className="home-role-grid">
@@ -371,41 +331,20 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
           </div>
         </section>
 
-        <section id="architecture" className="home-section home-arch-section">
-          <div className="home-arch-card">
-            <div className="home-arch-copy">
-              <span className="home-eyebrow">
-                <UiIcon name="layers" size={14} /> ARCHITECTURE &amp; STACK
-              </span>
-              <h2>Engineered for reliability, speed, and clean modularity</h2>
-              <p>
-                Built on a modular domain architecture separating Auth, Workspaces, Projects, Tasks,
-                Real-Time Collaboration, Meetings, Documents, TeamPilot AI, and Semantic Vector Search.
-              </p>
-            </div>
-            <div className="home-stack-pills">
-              {STACK.map((tech) => (
-                <span key={tech} className="home-stack-pill">{tech}</span>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="home-cta-banner">
           <div>
-            <span className="home-eyebrow home-eyebrow-light">READY WHEN YOUR TEAM IS</span>
-            <h2>Bring clarity to every sprint, meeting, and document.</h2>
-            <p>Create your workspace in seconds or sign in to continue with your team.</p>
+            <h2>Ready to get started?</h2>
+            <p>Create your workspace or sign in to continue.</p>
           </div>
           <div className="home-hero-cta">
             {isAuthenticated ? (
               <Link className="home-btn home-btn-gold home-btn-lg" to="/app/projects">
-                Go to workspace <span aria-hidden="true">→</span>
+                Open workspace <span aria-hidden="true">→</span>
               </Link>
             ) : (
               <>
                 <Link className="home-btn home-btn-gold home-btn-lg" to="/signup">
-                  Get started free <span aria-hidden="true">→</span>
+                  Get started <span aria-hidden="true">→</span>
                 </Link>
                 <Link className="home-btn home-btn-ghost-light home-btn-lg" to="/login">
                   Sign in
@@ -424,7 +363,7 @@ export default function HomeView({ isAuthenticated = false, onLogout }) {
               team<span className="home-brand-accent">OS</span>
             </span>
           </div>
-          <p>TeamOS · TeamPilot AI — Workspaces, Projects, Real-Time Collaboration &amp; Semantic RAG.</p>
+          <p>© {new Date().getFullYear()} TeamOS</p>
         </div>
       </footer>
     </div>
