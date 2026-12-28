@@ -53,7 +53,7 @@ function decodeJwtPayload(token) {
   }
 }
 
-async function submitAuth(endpoint, payload) {
+async function postAuthJson(endpoint, payload) {
   let response
   try {
     response = await fetch(`${API_BASE_URL}/api/auth/${endpoint}`, {
@@ -79,6 +79,12 @@ async function submitAuth(endpoint, payload) {
     throw error
   }
 
+  return data
+}
+
+async function submitAuth(endpoint, payload) {
+  const data = await postAuthJson(endpoint, payload)
+
   if (
     typeof data?.accessToken !== 'string' ||
     !data.accessToken ||
@@ -100,6 +106,14 @@ export const authModel = {
 
   login(payload) {
     return submitAuth('login', payload)
+  },
+
+  forgotPassword(email) {
+    return postAuthJson('forgot-password', { email })
+  },
+
+  resetPassword(payload) {
+    return postAuthJson('reset-password', payload)
   },
 
   logout() {

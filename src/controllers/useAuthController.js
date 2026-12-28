@@ -83,6 +83,78 @@ export function useAuthController() {
     }
   }
 
+  async function requestPasswordReset(email, { emailIsInvalid = false } = {}) {
+    setNotice(null)
+    setFieldErrors({})
+
+    if (!email) {
+      setFieldErrors({ email: 'Please enter your email address.' })
+      setNotice({ type: 'error', text: 'Please enter your account email.' })
+      return false
+    }
+    if (emailIsInvalid) {
+      setFieldErrors({ email: 'Please enter a valid email address.' })
+      setNotice({ type: 'error', text: 'Please check the highlighted email.' })
+      return false
+    }
+
+    setIsSubmitting(true)
+    try {
+      const res = await authModel.forgotPassword(email)
+      setNotice({
+        type: 'success',
+        text: res?.message || 'If an account exists for that email, password reset instructions have been sent.',
+      })
+      return true
+    } catch (error) {
+      setFieldErrors(error.fieldErrors ?? {})
+      setNotice({ type: 'error', text: error.message })
+      return false
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function confirmPasswordReset({ token, newPassword, confirmPassword }) {
+    setNotice(null)
+    setFieldErrors({})
+
+    const validationErrors = {}
+    if (!token) {
+      validationErrors.token = 'Reset token is required.'
+    }
+    if (!newPassword) {
+      validationErrors.newPassword = 'Please enter a new password.'
+    } else if (newPassword.length < 8 || newPassword.length > 72) {
+      validationErrors.newPassword = 'Use between 8 and 72 characters.'
+    }
+    if (newPassword && confirmPassword !== newPassword) {
+      validationErrors.confirmPassword = 'Passwords do not match.'
+    }
+
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors)
+      setNotice({ type: 'error', text: 'Please check the highlighted fields.' })
+      return false
+    }
+
+    setIsSubmitting(true)
+    try {
+      const res = await authModel.resetPassword({ token, newPassword })
+      setNotice({
+        type: 'success',
+        text: res?.message || 'Your password has been reset. You can now sign in.',
+      })
+      return true
+    } catch (error) {
+      setFieldErrors(error.fieldErrors ?? {})
+      setNotice({ type: 'error', text: error.message })
+      return false
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return {
     mode,
     isSubmitting,
@@ -93,6 +165,8 @@ export function useAuthController() {
     changeMode,
     showNotice,
     submit,
+    requestPasswordReset,
+    confirmPasswordReset,
     logout,
   }
 }

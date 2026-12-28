@@ -21,13 +21,24 @@ function AuthRoute({ mode, authController }) {
       isAuthenticated={authController.isAuthenticated}
       onChangeMode={(nextMode) => {
         authController.changeMode(nextMode)
-        navigate(nextMode === 'signup' ? '/signup' : '/login')
+        if (nextMode === 'signup') navigate('/signup')
+        else if (nextMode === 'forgot') navigate('/forgot-password')
+        else if (nextMode === 'reset') navigate('/reset-password')
+        else navigate('/login')
       }}
       onShowNotice={authController.showNotice}
       onSubmit={async (values, options) => {
         const ok = await authController.submit(values, options)
         if (ok) {
           navigate('/app/projects', { replace: true })
+        }
+        return ok
+      }}
+      onRequestReset={authController.requestPasswordReset}
+      onConfirmReset={async (payload) => {
+        const ok = await authController.confirmPasswordReset(payload)
+        if (ok) {
+          navigate('/login', { replace: true })
         }
         return ok
       }}
@@ -63,6 +74,14 @@ export default function App() {
       <Route
         path="/signup"
         element={<AuthRoute mode="signup" authController={authController} />}
+      />
+      <Route
+        path="/forgot-password"
+        element={<AuthRoute mode="forgot" authController={authController} />}
+      />
+      <Route
+        path="/reset-password"
+        element={<AuthRoute mode="reset" authController={authController} />}
       />
       <Route path="/app" element={<Navigate to="/app/projects" replace />} />
       <Route
