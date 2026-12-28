@@ -103,11 +103,15 @@ export function useAuthController() {
       const res = await authModel.forgotPassword(email)
       setNotice({
         type: 'success',
-        text: res?.message || 'If an account exists for that email, password reset instructions have been sent.',
+        text: res?.message || 'Password reset instructions have been sent to your email.',
       })
       return true
     } catch (error) {
-      setFieldErrors(error.fieldErrors ?? {})
+      const nextFieldErrors = { ...(error.fieldErrors ?? {}) }
+      if (error.status === 404 && !nextFieldErrors.email) {
+        nextFieldErrors.email = error.message
+      }
+      setFieldErrors(nextFieldErrors)
       setNotice({ type: 'error', text: error.message })
       return false
     } finally {
